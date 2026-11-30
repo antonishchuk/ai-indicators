@@ -3175,3 +3175,47 @@ snapshot_date,gpu_slug,gpu_name,basket_version,min_price_per_gpu,p25_price_per_g
 2026-11-29,rtx-pro-6000-blackwell-mig-48gb,NVIDIA RTX PRO 6000 Blackwell MIG 48GB,2026-09,1.39,,1.39,,1.39,1,1,RunPod,global
 2026-11-29,v100-16gb,NVIDIA Tesla V100 16GB,2026-09,0.83,0.83,0.83,0.83,2.3,16,2,Ori,beauharnois
 2026-11-29,v100-32gb,NVIDIA Tesla V100 32GB,2026-09,0.95,0.95,0.95,0.95,2.3,44,2,Ori,beauharnois
+2026-11-30,a10,NVIDIA A10,2026-09,1.29,,1.29,,1.29,2,1,Lambda Labs,us-east-1
+2026-11-30,a100-pcie-40gb,NVIDIA A100 PCIe 40GB,2026-09,0.8067,0.8067,1.99,2.04,3.09,7,4,Vast.ai,"Czechia, CZ"
+2026-11-30,a100-pcie-80gb,NVIDIA A100 PCIe 80GB,2026-09,0.89,1.35,1.46,2.2131,3.18,18,9,Packet.ai,"Reading, United Kingdom (UK-2)"
+2026-11-30,a100-sxm-40gb,NVIDIA A100 SXM4 40GB,2026-09,0.7333,1.733,1.99,1.99,1.99,9,3,Vast.ai,"Slovenia, SI"
+2026-11-30,a100-sxm-80gb,NVIDIA A100 SXM4 80GB,2026-09,1.0667,1.42,1.5469,1.7475,3.19,16,7,Vast.ai,"Czechia, CZ"
+2026-11-30,a16,NVIDIA A16,2026-09,0.471,0.471,0.471,0.471,0.471,18,1,Vultr,"Atlanta, US"
+2026-11-30,a40,NVIDIA A40,2026-09,0.5156,0.5714,1.151,1.712,1.712,4,3,LeaderGPU,The Netherlands
+2026-11-30,b200-sxm,NVIDIA B200 SXM,2026-09,2.99,8.3725,8.7375,9.9248,11.875,12,7,Packet.ai,"Los Angeles, United States (LA-1)"
+2026-11-30,b300-sxm,NVIDIA B300 SXM6,2026-09,7.4,,9.5,,10.49,3,3,Hyperstack,CANADA-1
+2026-11-30,gtx-1080-ti,NVIDIA GeForce GTX 1080 Ti,2026-09,0.3,,0.375,,0.45,2,1,LeaderGPU,The Netherlands
+2026-11-30,h100-nvl,NVIDIA H100 NVL,2026-09,3.19,3.2575,3.28,3.3867,3.7067,4,3,RunPod,global
+2026-11-30,h100-pcie-80gb,NVIDIA H100 PCIe,2026-09,2.5,3.0681,3.1,4.15,5.95,14,7,Hyperstack,CANADA-1
+2026-11-30,h100-sxm-80gb,NVIDIA H100 SXM5,2026-09,2.9,3.375,4.5,4.5,6.19,16,6,Ori,dallas-2
+2026-11-30,h200-nvl,NVIDIA H200 NVL,2026-09,2.75,2.75,3.93,4.6773,5.3867,8,4,Packet.ai,"Longmont, United States (vault-s3)"
+2026-11-30,h200-sxm,NVIDIA H200 SXM,2026-09,3.5,5.29,5.4,5.4,6.2229,9,4,Ori,london-3
+2026-11-30,l4,NVIDIA L4,2026-09,0.3333,0.7332,0.8629,0.8629,0.93,6,4,Vast.ai,"Ireland, IE"
+2026-11-30,l40,NVIDIA L40,2026-09,0.79,0.88,0.96,0.9775,1,15,5,ThunderCompute,USA
+2026-11-30,l40s,NVIDIA L40S,2026-09,0.8,1.06,1.5086,2.3108,2.7516,12,7,Vast.ai,"Slovenia, SI"
+2026-11-30,mi300x,AMD Instinct MI300X,2026-09,3.39,,3.39,,3.39,1,1,Hot Aisle,Michigan
+2026-11-30,p100,NVIDIA Tesla P100,2026-09,1.3378,,1.3378,,1.3378,1,1,Scaleway,"Paris, France (PAR2)"
+2026-11-30,quadro-p4000,NVIDIA Quadro P4000,2026-09,0.51,0.51,0.51,0.51,0.51,6,1,Paperspace,ams1
+2026-11-30,quadro-p5000,NVIDIA Quadro P5000,2026-09,0.78,0.78,0.78,0.78,0.78,6,1,Paperspace,ams1
+2026-11-30,quadro-p6000,NVIDIA Quadro P6000,2026-09,1.1,1.1,1.1,1.1,1.1,6,1,Paperspace,ams1
+2026-11-30,quadro-rtx-4000,NVIDIA Quadro RTX 4000,2026-09,0.56,0.56,0.56,0.56,0.56,5,1,Paperspace,ams1
+2026-11-30,quadro-rtx-5000,NVIDIA Quadro RTX 5000,2026-09,0.82,,0.82,,0.82,2,1,Paperspace,ny2
+2026-11-30,rtx-2000-ada,NVIDIA RTX 2000 Ada Generation,2026-09,0.24,,0.24,,0.24,1,1,RunPod,global
+2026-11-30,rtx-3060,NVIDIA GeForce RTX 3060,2026-09,0.132,,0.132,,0.132,2,1,Vast.ai,"Texas, US"
+2026-11-30,rtx-3090,NVIDIA GeForce RTX 3090,2026-09,0.2971,0.4478,0.4943,1.2,2.2875,10,3,Vast.ai,"Czechia, CZ"
+2026-11-30,rtx-4090,NVIDIA GeForce RTX 4090,2026-09,0.15,0.15,0.3284,1.2256,2.4958,16,4,Packet.ai,"Amsterdam, Netherlands (Netherlands5)"
+2026-11-30,rtx-5060-ti,NVIDIA GeForce RTX 5060 Ti,2026-09,0.1947,,0.1994,,0.204,2,1,Vast.ai,"Germany, DE"
+2026-11-30,rtx-5070-ti,NVIDIA GeForce RTX 5070 Ti,2026-09,0.8,,0.8,,0.8,1,1,Vast.ai,"Texas, US"
+2026-11-30,rtx-5090,NVIDIA GeForce RTX 5090,2026-09,0.29,0.29,0.5333,0.9333,1.39,9,3,Packet.ai,"Heerhugowaard, Netherlands (Netherlands)"
+2026-11-30,rtx-6000-ada,NVIDIA RTX 6000 Ada Generation,2026-09,0.69,0.79,0.805,0.8608,1.57,15,6,Lambda Labs,us-south-2
+2026-11-30,rtx-a4000,NVIDIA RTX A4000,2026-09,0.15,0.76,0.76,0.76,0.76,11,2,Hyperstack,NORWAY-1
+2026-11-30,rtx-a5000,NVIDIA RTX A5000,2026-09,1.38,1.38,1.38,1.38,1.38,6,1,Paperspace,ams1
+2026-11-30,rtx-a6000,NVIDIA RTX A6000,2026-09,0.4427,0.55,0.57,1.0479,2.4,42,6,LeaderGPU,The Netherlands
+2026-11-30,rtx-pro-4000-blackwell,NVIDIA RTX PRO 4000 Blackwell,2026-09,0.57,,0.57,,0.57,1,1,RunPod,global
+2026-11-30,rtx-pro-4500-blackwell,NVIDIA RTX PRO 4500 Blackwell,2026-09,0.72,0.77,0.92,0.92,0.92,6,2,RunPod,global
+2026-11-30,rtx-pro-5000-blackwell,NVIDIA RTX PRO 5000 Blackwell,2026-09,0.7867,,0.8325,,0.8784,2,1,Vast.ai,"Czechia, CZ"
+2026-11-30,rtx-pro-6000-blackwell,NVIDIA RTX PRO 6000 Blackwell,2026-09,0.76,2.112,2.19,2.39,2.865,33,7,Packet.ai,"Santa Clara, CA, United States (us-west-1)"
+2026-11-30,rtx-pro-6000-blackwell-mig-24gb,NVIDIA RTX PRO 6000 Blackwell MIG 24GB,2026-09,0.69,,0.69,,0.69,1,1,RunPod,global
+2026-11-30,rtx-pro-6000-blackwell-mig-48gb,NVIDIA RTX PRO 6000 Blackwell MIG 48GB,2026-09,1.39,,1.39,,1.39,1,1,RunPod,global
+2026-11-30,v100-16gb,NVIDIA Tesla V100 16GB,2026-09,0.83,0.83,0.83,0.83,2.3,18,2,Ori,beauharnois
+2026-11-30,v100-32gb,NVIDIA Tesla V100 32GB,2026-09,0.95,0.95,0.95,0.95,2.3,46,2,Ori,beauharnois
