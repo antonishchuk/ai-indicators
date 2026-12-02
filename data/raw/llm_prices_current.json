@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-18",
+  "updated_at": "2026-12-01",
   "prices": [
     {
       "id": "amazon-nova-micro",
@@ -32,6 +32,14 @@
       "input": 2.5,
       "output": 12.5,
       "input_cached": null
+    },
+    {
+      "id": "amazon-ergo",
+      "vendor": "amazon",
+      "name": "Amazon Ergo",
+      "input": 1,
+      "output": 3,
+      "input_cached": 0.03
     },
     {
       "id": "claude-3.7-sonnet",
@@ -509,17 +517,17 @@
       "id": "gemini-4-argon",
       "vendor": "google",
       "name": "Gemini 4 Argon",
-      "input": 2,
-      "output": 10,
-      "input_cached": 0.1
+      "input": 4,
+      "output": 20,
+      "input_cached": 0.2
     },
     {
       "id": "gemini-4-carbon",
       "vendor": "google",
       "name": "Gemini 4 Carbon",
-      "input": 2,
-      "output": 10,
-      "input_cached": 0.1
+      "input": 4,
+      "output": 20,
+      "input_cached": 0.2
     },
     {
       "id": "gemini-4-hydrogen",
