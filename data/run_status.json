@@ -1,5 +1,5 @@
 {
- "date": "2026-12-10",
+ "date": "2026-12-11",
  "ok": [
   "openrouter",
   "openrouter_endpoints",
@@ -17,11 +17,11 @@
   "ramp",
   "ecos",
   "componentprices",
-  "stanford_memory",
   "siliconanalysts"
  ],
  "failed": [
   "tsmc",
+  "stanford_memory",
   "diskprices"
  ]
 }
