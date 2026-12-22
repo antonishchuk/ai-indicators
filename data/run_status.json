@@ -1,5 +1,5 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "ok": [
   "openrouter",
   "openrouter_endpoints",
@@ -11,6 +11,7 @@
   "gpuperhour",
   "yahoo",
   "edgar",
+  "fred",
   "pypistats",
   "npm",
   "ecos",
@@ -19,7 +20,6 @@
   "siliconanalysts"
  ],
  "failed": [
-  "fred",
   "tsmc",
   "ramp",
   "diskprices"
