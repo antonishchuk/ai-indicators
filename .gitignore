@@ -6,3 +6,5 @@ __pycache__/
 .env
 # per-run logs
 logs/
+# Silicon Data: personal local copy, their terms forbid republishing
+site/local/

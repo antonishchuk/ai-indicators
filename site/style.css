@@ -130,3 +130,11 @@ td.num, th.num { text-align: right; }
 .prose b { color: var(--text); }
 footer { padding: 24px 16px 40px; color: var(--text-3); font-size: 13px; border-top: 1px solid var(--border); margin-top: 24px; }
 #status { font-size: 13px; }
+
+.verdict { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; background: var(--surface-2); }
+.verdict .big { font-size: 20px; font-weight: 600; margin-bottom: 2px; }
+.tablewrap.free { max-height: none; }
+tr.group td { color: var(--text-3); font-size: 12px; padding-top: 12px; }
+#signals h3 { font-size: 15px; margin: 16px 0 4px; }
+.log { list-style: none; margin: 0; padding: 0; font-size: 13px; columns: 2 340px; font-variant-numeric: tabular-nums; }
+.log li { padding: 2px 0; break-inside: avoid; }

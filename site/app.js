@@ -7,17 +7,38 @@
   const CARDS = [
     // ---- Compute
     {
-      id: "gpu_h100", section: "compute", kind: "lines", title: "Аренда H100 SXM", unit: "$/GPU-час",
-      what: "Цена часа аренды одного H100 SXM. Медиана и минимум предложений примерно 30 облаков (gpuperhour), транзакционный индекс Ornn (реальные сделки) и list-цена RunPod.",
+      id: "ornn_momentum", section: "compute", kind: "lines", bands: 5, title: "Импульс цен сделок", unit: "%, среднее 7 дней против того же 14 дней назад",
+      what: "Насколько средняя за неделю цена сделок Ornn изменилась за две недели, по каждому GPU. Пунктир на ±5% это порог сигнала из блока «Сигналы».",
+      read: "Главный график для раннего обнаружения. Линия под −5% означает устойчивое снижение, над +5% устойчивый рост. Чем больше моделей ушло за порог в одну сторону, тем надёжнее сигнал. Движение одной модели чаще оказывается шумом.",
+      caveat: "История Ornn собирается с 5 ноября 2026, поэтому импульс считается с 20-х чисел ноября. По B300 сбор начат в конце декабря 2026, линия появится примерно через две с половиной недели накопления.",
+      src: "api.ornnai.com",
+    },
+    {
+      id: "ornn_index", section: "compute", kind: "lines", fit: true, title: "Цены сделок по всем GPU", unit: "индекс, первая неделя наблюдений = 100, среднее за 7 дней",
+      what: "Транзакционный индекс Ornn, приведённый к общей базе, чтобы H100 за $3 и B200 за $8 были сопоставимы. Цена в долларах видна при наведении.",
+      read: "Показывает, кто и насколько отошёл от начала наблюдений. Одновременное снижение старых и новых поколений говорит о слабости всего рынка, снижение только новых о догоняющем предложении.",
+      caveat: "Шкала начинается не с нуля, чтобы были видны движения в несколько процентов. База приходится на пик начала ноября, поэтому падение от неё выглядит сильнее, чем от уровня сентября.",
+      src: "api.ornnai.com",
+    },
+    {
+      id: "gpu_deal_list", section: "compute", kind: "lines", fit: true, title: "Сделки к прайсу", unit: "отношение цены сделок к медиане прайсов, средние за 7 дней",
+      what: "Индекс сделок Ornn, делённый на медиану цен предложения gpuperhour для той же модели.",
+      read: "Прайс-листы меняют редко, скидка в сделках появляется раньше. Падение отношения означает, что покупатели выторговывают всё больше и снижение прайсов может последовать. Рост отношения означает, что скидки исчезают и мощностей становится меньше.",
+      caveat: "Источники охватывают разных поставщиков, поэтому смотрите на изменение, а не на уровень. Медиана прайсов скачет при смене состава провайдеров.",
+      src: "api.ornnai.com, gpuperhour.com",
+    },
+    {
+      id: "gpu_h100", section: "compute", kind: "lines", fit: true, title: "Аренда H100 SXM", unit: "$/GPU-час",
+      what: "Цена часа аренды одного H100 SXM. Транзакционный индекс Ornn (реальные сделки: среднее за 7 дней и значения по дням), медиана и минимум предложений облаков из gpuperhour и list-цена RunPod.",
       read: "Это спотовый рынок вычислений. Падение цены при растущем числе продавцов означает переизбыток мощностей: спрос на обучение и инференс не успевает за поставками, маржа neocloud (CoreWeave, Lambda, Nebius) сжимается, а за ней заказы на новые GPU. Рост цены означает дефицит. Смотрите тренд за 30 и более дней, а не дневной шум.",
-      caveat: "Цены предложения, а не сделки, кроме индекса Ornn. Индекс Ornn обновляется ежечасно и за день может сдвинуться на 10 и более процентов.",
+      caveat: "Цены предложения, а не сделки, кроме индекса Ornn. Медиана gpuperhour по H100 SXM в декабре 2026 строилась всего по 6–9 провайдерам, поэтому уход одного из них её двигает. Индекс Ornn обновляется ежечасно и за день может сдвинуться на 10 и более процентов.",
       src: "gpuperhour.com, api.ornnai.com, RunPod GraphQL",
     },
     {
       id: "gpu_ladder", section: "compute", kind: "grouped", title: "Лестница поколений", unit: "$/GPU-час, последнее значение",
       what: "Текущая цена часа для H100 PCIe, H100 SXM, H200, B200 и B300 из трёх источников.",
       read: "Показывает, какую премию рынок платит за новое поколение. Если B200 стоит лишь немного дороже H100, спрос на Blackwell слаб или предложение выросло быстрее спроса. Большой разрыв означает, что новые чипы в дефиците и парк H100 быстро обесценивается.",
-      caveat: "Индекс Ornn покрывает только H100 SXM, H200 и B200. Для B300 данных мало, медиана может строиться по 2 или 3 предложениям.",
+      caveat: "Индекс Ornn не покрывает H100 PCIe. Для B300 данных мало, медиана может строиться по 2 или 3 предложениям.",
       src: "gpuperhour.com, RunPod, Ornn",
     },
     {
@@ -364,7 +385,7 @@
       xaxis: { gridcolor: t.grid, zeroline: false, linecolor: t.grid, tickfont: { size: 11 }, showspikes: false },
       yaxis: {
         gridcolor: t.grid, zeroline: false, linecolor: t.grid, tickfont: { size: 11 },
-        type: card.log ? "log" : "linear", rangemode: card.log ? "normal" : "tozero",
+        type: card.log ? "log" : "linear", rangemode: card.log || card.fit ? "normal" : "tozero",
         fixedrange: true,
       },
       modebar: { bgcolor: "rgba(0,0,0,0)", color: t.text3, activecolor: t.text, orientation: "v" },
@@ -401,6 +422,12 @@
     const layout = baseLayout(t, card);
     if (traces.length === 1) layout.showlegend = false;
     if (isDateAxis(traces)) layout.xaxis.type = "date";
+    if (card.bands) {
+      layout.shapes = [-card.bands, 0, card.bands].map((y) => ({
+        type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, layer: "below",
+        line: { color: t.text3, width: 1, dash: y ? "dash" : "solid" },
+      }));
+    }
     keepZoom(el, layout);
     Plotly.react(el, traces, layout, CONFIG).then(() => bindZoom(el, card));
   }
@@ -655,6 +682,62 @@
     }
   }
 
+  // ------------------------------------------------------------ signals
+  const STATE_TEXT = { "-1": "↓ снижение", "0": "без сигнала", "1": "↑ рост" };
+  const stateCls = (s) => (s < 0 ? "down" : s > 0 ? "up" : "muted");
+  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+  function signalRows(rows, withState) {
+    return rows.map((r) => {
+      const pct = (v) => '<td class="num ' + (v == null || Math.abs(v) < 0.05 ? "muted" : v < 0 ? "down" : "up") + '">' + (v == null ? "–" : signed(v)) + "</td>";
+      const st = !withState ? '<span class="muted">справочно</span>'
+        : r.state == null ? '<span class="muted">копим историю</span>'
+        : '<span class="' + stateCls(r.state) + '">' + STATE_TEXT[r.state] + "</span>" + (r.since ? ' <span class="muted">с ' + r.since + "</span>" : "");
+      return "<tr><td>" + r.name + '</td><td class="num">$' + r.price.toFixed(2) + '</td><td class="num">$' + r.last.toFixed(2) + "</td>" + pct(r.d7) + pct(r.d14) + pct(r.d30) +
+        "<td>" + st + "</td><td>" + r.date + (r.stale ? ' <b class="up">устарело</b>' : "") + "</td></tr>";
+    }).join("");
+  }
+  function renderSignals(sig, local) {
+    const root = document.getElementById("signals-body");
+    if (!sig || !sig.deals || !sig.deals.length) { root.innerHTML = '<p class="muted">Нет данных Ornn.</p>'; return; }
+    const known = sig.deals.filter((r) => r.state != null);
+    const down = known.filter((r) => r.state < 0), up = known.filter((r) => r.state > 0);
+    const names = (a) => a.map((r) => r.name).join(", ");
+    const b = sig.broad && sig.broad.state ? sig.broad : null;
+    let head, cls = "muted";
+    if (b) {
+      cls = stateCls(b.state);
+      head = (b.state < 0 ? "↓ Сделки по аренде GPU дешевеют" : "↑ Сделки по аренде GPU дорожают") + " с " + b.date;
+    } else head = "Общего движения цен сделок нет";
+    const parts = [];
+    if (down.length) parts.push("снижаются " + names(down));
+    if (up.length) parts.push("растут " + names(up));
+    if (!parts.length) parts.push("ни одна модель не вышла за порог");
+    const group = (t) => '<tr class="group"><td colspan="8">' + t + "</td></tr>";
+    let h = '<div class="verdict"><div class="big ' + cls + '">' + head + "</div><div>Сделки Ornn: " + parts.join("; ") + " (моделей с историей: " + known.length + ").</div>";
+    if (local && b) {
+      const same = local.rows.filter((r) => r.state === b.state);
+      h += "<div>Silicon Data: " + (same.length ? "то же направление у " + names(same) : "движение не подтверждает") + ".</div>";
+    }
+    h += "</div>";
+    h += '<div class="tablewrap free"><table><thead><tr><th>GPU</th><th class="num">Среднее 7д</th><th class="num">Последнее</th><th class="num">За 7д</th><th class="num">За 14д</th><th class="num">За 30д</th><th>Сигнал</th><th>Данные</th></tr></thead><tbody>';
+    h += group("Сделки, индекс Ornn") + signalRows(sig.deals, true);
+    if (local) h += group("Silicon Data, только на этом компьютере") + signalRows(local.rows, true);
+    h += group("Прайс-листы") + signalRows(sig.lists, false) + "</tbody></table></div>";
+    if (sig.events.length) {
+      h += "<h3>Журнал сигналов</h3><ul class=\"log\">" + sig.events.map((e) => "<li><span class=\"muted\">" + e.date + "</span> <b>" + e.name + "</b> <span class=\"" + stateCls(e.state) + '">' + (e.state ? STATE_TEXT[e.state] : "сигнал снят") + "</span>" +
+        (e.change != null ? " (" + signed(e.change) + " за 14д)" : e.names && e.names.length ? " (" + e.names.join(", ") + ")" : "") + "</li>").join("") + "</ul>";
+    }
+    root.innerHTML = h;
+  }
+  const LOCAL_CARD = {
+    id: "silicondata", section: "compute", kind: "lines", fit: true, wide: true, title: "Silicon Data: индексы аренды", unit: "$/GPU-час, neocloud",
+    what: "Второй независимый индекс аренды H100, H200, B200 и B300, последние 30 дней.",
+    read: "Сверка для Ornn. Если оба индекса идут в одну сторону, движение подтверждено. Если Ornn падает, а Silicon Data стоит, дешевеет короткий рынок сделок, а не аренда в целом.",
+    caveat: "Карточка видна только на localhost. Условия Silicon Data запрещают публиковать и накапливать их данные, поэтому в репозиторий и на GitHub Pages они не попадают.",
+    src: "Silicon Data, silicondata.com",
+  };
+
   // ------------------------------------------------------------ theme toggle (?theme=light|dark, remembered per browser)
   function applyTheme(mode) {
     if (mode === "light" || mode === "dark") document.documentElement.setAttribute("data-theme", mode);
@@ -681,9 +764,18 @@
     for (const c of STATE.cards) if (!c.empty) draw(c.card, c.data, c.el, t);
   }
 
-  fetch("data/dashboard.json?v=" + Date.now())
-    .then((r) => r.json())
-    .then((dash) => {
+  // Personal copy written by `python -m aiind.local_silicondata`; never requested on the public site.
+  const localData = isLocal
+    ? fetch("local/silicondata.json?v=" + Date.now()).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    : Promise.resolve(null);
+
+  Promise.all([fetch("data/dashboard.json?v=" + Date.now()).then((r) => r.json()), localData])
+    .then(([dash, local]) => {
+      if (local) {
+        dash.indicators.silicondata = { lines: local.lines };
+        CARDS.splice(CARDS.findIndex((c) => c.id === "gpu_h100"), 0, LOCAL_CARD);
+      }
+      renderSignals(dash.indicators.gpu_signals, local);
       document.getElementById("generated").textContent = dash.generated.replace("T", " ").slice(0, 16) + " UTC";
       document.getElementById("rows").textContent = dash.rows.toLocaleString("ru-RU");
       renderTiles(dash.tiles);

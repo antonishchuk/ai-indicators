@@ -16,6 +16,7 @@ aiind/collectors/   one module per source: fetch() -> raw bytes, parse(raw, ts) 
 aiind/basket.py     curated model tiers per vendor (chains of LiteLLM keys) + OpenRouter basket
 aiind/store.py      data/raw/<source> (overwritten; history in git) and data/series.parquet
 aiind/run.py        CLI runner; writes data/run_status.json
+aiind/signals.py    early-warning rule on GPU deal prices (see Signals)
 aiind/build_site.py derives everything the page shows -> site/data/dashboard.json
 scripts/            back-fill scripts (LiteLLM git history, OpenRouter 30-day usage, Bank of Korea indexes)
 site/               static dashboard (Plotly.js), Russian UI with an explanation per indicator
@@ -58,6 +59,15 @@ Back-fill 30 days of per-model OpenRouter usage (one request per model variant, 
 python scripts/backfill_openrouter_activity.py
 ```
 
+## Signals
+
+`aiind/signals.py` flags moves in Ornn deal prices: the 7-day mean against the
+same mean 14 days earlier, on at +-5% for two observations in a row, off inside
++-2.5%. Two or more GPUs moving the same way is a market signal. Everything is
+recomputed from the series on each build. The parameters were chosen on 51 days
+of data, so re-check them as history grows. gpuperhour medians get no signal:
+they jump when the provider mix changes.
+
 ## Query
 
 ```python
@@ -82,15 +92,21 @@ df.filter(pl.col("source") == "gpuperhour").pivot("entity", index="date", values
 | siliconanalysts | HBM $/GB by generation, press and analyst estimates with low / mid / high | sparse points since 2017 | none (anonymous tier, ~20 requests a day) |
 | litellm | first-party chat models of tracked vendors, $/1M | weekly from 2024-01 (git) | none |
 | llm_prices | curated first-party list prices, $/1M | daily | none |
-| ornn | OCPI transaction index $/GPU-hour: H100 SXM, H200, B200, A100 | daily | none |
+| ornn | OCPI transaction index $/GPU-hour: H100 SXM, H200, B200, B300, A100 | daily since 2026-11-05 (B300 since late December 2026) | none |
 | runpod | list $/GPU-hour secure/community: H100/H200/B200/B300/A100 | daily | none |
-| gpuperhour | min/p25/median/p75/max $/GPU-hour across ~30 clouds, offer and provider counts | since 2026-09-14 | none |
+| gpuperhour | min/p25/median/p75/max $/GPU-hour, offer and provider counts; ~30 clouds overall but only 1-9 per GPU model | since 2026-09-14 | none |
 | yahoo | adjusted closes: NVDA, AMD, AVGO, TSM, MU, SMCI, VRT, CRWV, ORCL, MSFT, GOOGL, META, AMZN, SMH, SPY | 2y | none |
 | edgar | quarterly capex MSFT, GOOGL, META, AMZN, ORCL (XBRL, YTD differenced) | full | none |
 | fred | HY OAS (BAMLH0A0HYM2), Henry Hub (DHHNGSP) | since 2020 | none |
 | tsmc | monthly consolidated revenue, NT$ millions | since 2023 | none (site WAF is flaky) |
 | pypistats | daily downloads: openai, anthropic, litellm, google-genai, langchain, mcp | 180d | none |
 | npm | daily downloads: openai, @anthropic-ai/sdk, ai, @google/genai, @modelcontextprotocol/sdk | 365d | none |
+
+Silicon Data is a local-only extra: its terms allow a personal download but
+forbid redistribution and storage in a database. `python -m aiind.local_silicondata`
+writes the gitignored `site/local/silicondata.json`, and the page shows it on
+localhost only. Do not move it into `REGISTRY`, `data/` or the workflow without
+their written consent.
 
 Vast.ai is deliberately not used: its ToS forbids building price indices.
 

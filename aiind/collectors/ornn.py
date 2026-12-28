@@ -9,7 +9,7 @@ import json
 from datetime import datetime
 
 from ..model import USD_PER_GPU_HOUR, Row, now_utc
-from .base import Collector
+from .base import GENERIC_USER_AGENT, Collector
 
 BASE = "https://api.ornnai.com/api/gpu/"
 
@@ -17,6 +17,7 @@ GPUS = {
     "H100 SXM": "h100_sxm",
     "H200": "h200",
     "B200": "b200",
+    "B300": "b300",
     "A100 SXM4": "a100_sxm",
 }
 
@@ -24,6 +25,7 @@ GPUS = {
 class Ornn(Collector):
     name = "ornn"
     raw_name = "ornn.json"
+    user_agent = GENERIC_USER_AGENT
 
     def fetch(self) -> bytes:
         out = {}

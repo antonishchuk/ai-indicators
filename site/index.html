@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Leading Indicators</title>
 <meta name="description" content="Опережающие индикаторы AI-цикла: цены аренды GPU, цены токенов LLM, TSMC, capex hyperscalers, кредит, adoption. Обновляется ежедневно.">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="vendor/plotly-basic.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -18,6 +18,7 @@
       Под каждым графиком написано, что он значит и как его читать.</p>
     <p class="meta">Данные на <span id="generated">…</span> · <span id="rows"></span> наблюдений · <a id="repo" href="https://github.com/antonishchuk/ai-indicators">исходники и данные</a> <button class="toggle" id="theme-toggle" type="button">тема</button></p>
     <nav>
+      <a href="#signals">Сигналы</a>
       <a href="#overview">Сводка</a>
       <a href="#compute">GPU</a>
       <a href="#memory">Память</a>
@@ -31,10 +32,17 @@
 </header>
 
 <main class="wrap">
+  <section id="signals">
+    <h2>Сигналы: аренда GPU</h2>
+    <div id="signals-body"></div>
+    <p class="hint">Сигнал включается, когда средняя за 7 дней цена сделок отличается от такой же средней 14 дней назад на 5% и больше два наблюдения подряд, и снимается, когда разница меньше 2,5%. «Рынок» это две и более модели в одну сторону. Прайс-листы показаны для сравнения: они меняются позже и сигналов не дают.</p>
+    <p class="hint">Правило подобрано на данных за ноябрь и декабрь 2026, это короткий срок. Возможны ложные сигналы, а сам сигнал говорит о цене сделок и не доказывает обвал спроса.</p>
+  </section>
+
   <section id="overview">
     <h2>Сводка</h2>
     <div class="tiles" id="tiles"></div>
-    <p class="hint">Плитка показывает последнее значение и изменение за 30 или 90 дней. Синее изменение означает снижение, красное повышение. Оценка «хорошо/плохо» зависит от вашей позиции, поэтому цвет не несёт оценки.</p>
+    <p class="hint">Плитка показывает последнее значение и изменение за указанный срок. По ценам GPU изменение считается между средними за 7 дней, чтобы один выброс его не искажал. Синее изменение означает снижение, красное повышение. Оценка «хорошо/плохо» зависит от вашей позиции, поэтому цвет не несёт оценки.</p>
     <p class="hint">Графики интерактивные: кнопки 1м/3м/6м/1г над графиком переключают окно, выделение мышью приближает период, двойной клик возвращает весь диапазон, клик по названию в легенде скрывает линию, наведение показывает значения и модель за точкой.</p>
   </section>
 
@@ -80,7 +88,7 @@
       <p><b>Как это собирается.</b> Раз в сутки GitHub Actions опрашивает источники, складывает сырые ответы и нормализованные ряды в parquet прямо в репозитории и пересобирает эту страницу. История цен токенов восстановлена из git-истории файла цен LiteLLM, по одному снимку в неделю с января 2024 года, поэтому даты изменений цен точны до недели.</p>
       <p><b>Как устроены уровни моделей.</b> Для каждого вендора вручную задана цепочка моделей по уровням: frontier (самая сильная), mid (основная рабочая), small (самая дешёвая). На каждую дату берётся цена новейшей модели цепочки, которая уже существовала. Наведите на линию, чтобы увидеть, какая модель стоит за точкой. Разбиение по уровням субъективно, особенно там, где вендор меняет линейку.</p>
       <p><b>Чего здесь нет.</b> Закупочных цен B200/B300/GB200 (их не публикуют), аренды Rubin, рыночных цен HBM (есть только оценки), спотовых цен чипов памяти DRAMeXchange и TrendForce (условия этих сайтов запрещают публикацию их данных), реальных цен продажи б/у H100, объёмов токенов у самих лабораторий. Индекс интеллекта Artificial Analysis и «цена за балл интеллекта» появятся после подключения их API.</p>
-      <p><b>Источники.</b> gpuperhour.com, Ornn Compute Price Index, RunPod, OpenRouter, LiteLLM, llm-prices.com, SEC EDGAR, TSMC IR, FRED, Yahoo Finance, pypistats.org, npm, Ramp AI Index, Bank of Korea ECOS, componentprices.com, Stanford DAM Memory Prices, diskprices.com, Silicon Analysts, Epoch AI. Цены аренды это цены предложения, а не сделки, кроме индекса Ornn. Ничего из этого не является инвестиционной рекомендацией.</p>
+      <p><b>Источники.</b> gpuperhour.com, Ornn Compute Price Index, RunPod, OpenRouter, LiteLLM, llm-prices.com, SEC EDGAR, TSMC IR, FRED, Yahoo Finance, pypistats.org, npm, Ramp AI Index, Bank of Korea ECOS, componentprices.com, Stanford DAM Memory Prices, diskprices.com, Silicon Analysts, Epoch AI. Цены аренды это цены предложения, а не сделки, кроме индекса Ornn. Индекс Silicon Data на публичной странице не показывается: его условия запрещают публикацию данных. Ничего из этого не является инвестиционной рекомендацией.</p>
       <p id="status"></p>
     </div>
   </section>
@@ -89,6 +97,6 @@
 <footer class="wrap">
   <p>Открытые данные, обновление ежедневно. Код и parquet-файлы: <a href="https://github.com/antonishchuk/ai-indicators">github.com/antonishchuk/ai-indicators</a>.</p>
 </footer>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

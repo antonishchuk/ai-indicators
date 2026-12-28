@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .basket import CLOSED, OPEN_WEIGHT, OPENROUTER_AUTHOR_LABEL, OPENROUTER_OPEN_WEIGHT, TIERS, VENDOR_LABEL
 from .collectors.openrouter_usage import split_entity
+from . import signals
 from .store import RAW, ROOT, load_series
 
 SITE_DATA = ROOT / "site" / "data"
@@ -461,6 +462,50 @@ def capex_chart(edgar: dict) -> dict:
     return {"lines": lines, "total": {"x": quarters, "y": total, "yoy": yoy}}
 
 
+# ----------------------------------------------------------------- GPU deals vs list prices
+ORNN_GPUS = [("h100_sxm", "H100"), ("h200", "H200"), ("b200", "B200"), ("b300", "B300"), ("a100_sxm", "A100")]
+
+
+def deal_charts(ornn: dict, gph: dict, runpod: dict, today: date) -> dict[str, dict]:
+    """Signals and charts on Ornn's transaction index; list prices are shown next to it for contrast."""
+    deals = {lbl: ornn[(g, "index")] for g, lbl in ORNN_GPUS if ornn.get((g, "index"))}
+    out: dict[str, dict] = {}
+
+    index_lines, mom_lines, ratio_lines = [], [], []
+    for i, (g, lbl) in enumerate(ORNN_GPUS):
+        pts = deals.get(lbl, [])
+        sm = signals.smooth(pts, min_obs=signals.WINDOW - 1)
+        if sm:
+            base = sm[0][1]
+            index_lines.append(line(lbl, [(d, v / base * 100) for d, v in sm], text=[f"${v:.2f}" for _, v in sm], ci=i))
+        mom = signals.change(pts)
+        if mom:
+            mom_lines.append(line(lbl, mom, ci=i))
+        r = ratio(signals.smooth(pts), signals.smooth(gph.get((g, "median"), []))) if g != "a100_sxm" else []
+        if r:
+            ratio_lines.append(line(lbl, r, ci=i))
+    out["ornn_index"] = {"lines": index_lines}
+    out["ornn_momentum"] = {"lines": mom_lines}
+    out["gpu_deal_list"] = {"lines": ratio_lines}
+
+    list_rows = []
+    for src, metric, label in ((gph, "median", "gpuperhour, медиана"), (runpod, "secure", "RunPod")):
+        for g, lbl in ORNN_GPUS[:3]:
+            row = signals.summary(f"{lbl}, {label}", src.get((g, metric), []), today)
+            if row:
+                list_rows.append(row)
+    log = [e for lbl, pts in deals.items() for e in signals.events(lbl, pts)]
+    broad = signals.broad_events(deals)
+    out["gpu_signals"] = {
+        "deals": [signals.summary(lbl, pts, today) for lbl, pts in deals.items()],
+        "lists": list_rows,
+        "broad": broad[-1] if broad else None,
+        "events": sorted(log + [{**e, "name": "Рынок"} for e in broad], key=lambda e: e["date"], reverse=True)[:20],
+        "rule": {"threshold": signals.THRESHOLD, "lag": signals.LAG, "window": signals.WINDOW, "confirm": signals.CONFIRM, "broad": signals.BROAD},
+    }
+    return out
+
+
 # ----------------------------------------------------------------- main
 def build() -> dict:
     df = load_series()
@@ -494,12 +539,14 @@ def build() -> dict:
     h100_med = gph.get(("h100_sxm", "median"), [])
     ind["gpu_h100"] = {
         "lines": [
+            line("Ornn, сделки, среднее 7д", signals.smooth(ornn.get(("h100_sxm", "index"), []))),
+            line("Ornn, сделки, по дням", ornn.get(("h100_sxm", "index"), []), dash="dot", ci=0),
             line("gpuperhour, медиана", h100_med),
             line("gpuperhour, минимум", gph.get(("h100_sxm", "min"), [])),
-            line("Ornn OCPI, индекс сделок", ornn.get(("h100_sxm", "index"), [])),
             line("RunPod, list secure", runpod.get(("h100_sxm", "secure"), [])),
         ]
     }
+    ind.update(deal_charts(ornn, gph, runpod, today))
     gpus = [("h100_pcie", "H100 PCIe"), ("h100_sxm", "H100 SXM"), ("h200", "H200"), ("b200", "B200"), ("b300", "B300")]
     ind["gpu_ladder"] = {
         "categories": [lbl for _, lbl in gpus],
@@ -605,7 +652,8 @@ def build() -> dict:
     cap = ind["capex"]["total"]
     pypi_ai = rolling_mean([(d, a + b) for (d, a), (_, b) in zip(pypi.get(("openai", "downloads"), []), pypi.get(("anthropic", "downloads"), []))]) if pypi.get(("anthropic", "downloads")) else []
 
-    def tile(id_, label, pts, unit, days=30, note=None):
+    def tile(id_, label, pts, unit, days=30, note=None, smooth=False):
+        """`smooth`: compare 7-day means, so one odd day cannot fake a move."""
         lv = latest(pts)
         return {
             "id": id_,
@@ -613,14 +661,15 @@ def build() -> dict:
             "value": lv[1] if lv else None,
             "date": lv[0] if lv else None,
             "unit": unit,
-            "delta_pct": pct_change(pts, days),
+            "delta_pct": signals.last_change(pts, days) if smooth and pts else pct_change(pts, days),
             "delta_days": days,
             "note": note,
         }
 
     tiles = [
-        tile("h100", "H100 SXM, аренда", h100_med, "usd_h", 30, "медиана gpuperhour"),
-        tile("b200r", "B200 / H100", b200_ratio, "x", 30, "во сколько раз дороже"),
+        *(tile(f"ornn_{g}", f"{lbl}, сделки", ornn.get((g, "index"), []), "usd_h", 30, "индекс Ornn", smooth=True) for g, lbl in ORNN_GPUS[:4]),
+        tile("h100", "H100 SXM, прайс", h100_med, "usd_h", 30, "медиана gpuperhour", smooth=True),
+        tile("b200r", "B200 / H100, прайс", b200_ratio, "x", 30, "во сколько раз дороже", smooth=True),
         tile("mem_dram", "DRAM, экспорт Кореи", mem_tiles["dram_idx"], "index", 365, "индекс цен, 2020 = 100"),
         tile("mem_ddr5", "DDR5, розница", mem_tiles["ddr5"], "usd_gb", 30, "медиана Newegg"),
         tile("mem_hbm4", "HBM4, контракт", mem_tiles["hbm4"], "usd_gb", 365, "оценка по прессе"),
