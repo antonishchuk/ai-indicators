@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-31",
   "prices": [
     {
       "id": "amazon-nova-micro",
@@ -1656,6 +1656,14 @@
       "input": 4,
       "output": 12,
       "input_cached": 1
+    },
+    {
+      "id": "grok-5",
+      "vendor": "xai",
+      "name": "Grok 5",
+      "input": 2,
+      "output": 6,
+      "input_cached": 0.2
     }
   ]
 }
